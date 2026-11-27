@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { connectDB } from './config/db.js';
+import turfRoutes from './routes/turfRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -18,10 +19,23 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Cross-Origin Resource Sharing
+// Cross-Origin Resource Sharing (allow localhost & 127.0.0.1 dev ports)
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked origin: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -65,6 +79,9 @@ app.get('/', (req, res) => {
     },
   });
 });
+
+// Mount API v1 Routes
+app.use('/api/v1/turfs', turfRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {

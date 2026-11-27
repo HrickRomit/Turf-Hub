@@ -1,6 +1,21 @@
+@import 'leaflet/dist/leaflet.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Prevent Tailwind Preflight (img { max-width: 100%; height: auto }) from breaking Leaflet map tiles */
+.leaflet-container img,
+.leaflet-container .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: #0b1612;
+  z-index: 0;
+}
 
 :root {
   color-scheme: dark;
