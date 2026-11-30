@@ -1,14 +1,19 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { connectDB } from './config/db.js';
 import turfRoutes from './routes/turfRoutes.js';
+import slotRoutes from './routes/slotRoutes.js';
 
-// Load environment variables
-dotenv.config();
+// Always resolve .env relative to backend root regardless of launch folder
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -82,6 +87,7 @@ app.get('/', (req, res) => {
 
 // Mount API v1 Routes
 app.use('/api/v1/turfs', turfRoutes);
+app.use('/api/v1/slots', slotRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {

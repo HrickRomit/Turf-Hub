@@ -6,7 +6,7 @@ import TurfDetailPage from './pages/public/TurfDetailPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import LoginPage from './pages/auth/LoginPage';
 import OwnerDashboardPage from './pages/owner/OwnerDashboardPage';
-
+import SlotBookingPage from './pages/customer/SlotBookingPage';
 export default function App() {
   return (
     <Router>
@@ -14,10 +14,11 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/turfs" element={<TurfDiscoveryPage />} />
         <Route path="/turfs/:id" element={<TurfDetailPage />} />
+        <Route path="/turfs/:id/book" element={<SlotBookingPage />} />
         <Route path="/signup" element={<RegisterPage />} />
         <Route path="/register" element={<Navigate to="/signup" replace />} />
         <Route path="/login" element={<LoginPage />} />
-        
+
         {/* Owner Portal Routes */}
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />
         <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />

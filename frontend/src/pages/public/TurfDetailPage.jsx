@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft, MapPin, Star, Navigation, ExternalLink, Clock,
-  Phone, CheckCircle2, ShieldCheck, Loader2, User
+  Phone, CheckCircle2, ShieldCheck, Loader2, User, Calendar
 } from 'lucide-react';
 import turfApi from '../../api/turfApi';
 
@@ -204,10 +204,13 @@ export default function TurfDetailPage() {
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
 
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>10-minute atomic slot lock &amp; bKash checkout ready in Pic 2.</span>
-            </div>
+            <Link
+              to={`/turfs/${turf._id}/book`}
+              className="w-full py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-all cursor-pointer"
+            >
+              <Calendar className="w-4 h-4" />
+              <span>Select Date &amp; Book Slots →</span>
+            </Link>
           </aside>
         </div>
       </main>
