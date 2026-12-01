@@ -15,27 +15,16 @@ const userSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [true, 'Email address is required'],
+      required: [true, 'Email or username is required'],
       unique: true,
       lowercase: true,
       trim: true,
-      match: [
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-        'Please provide a valid email address',
-      ],
     },
     phone: {
       type: String,
-      required: [true, 'Bangladesh phone number is required'],
-      unique: true,
       trim: true,
-      validate: {
-        validator: function (v) {
-          return BD_PHONE_REGEX.test(v);
-        },
-        message: (props) =>
-          `${props.value} is not a valid Bangladesh phone number. Use format 01XXXXXXXXX or +8801XXXXXXXXX`,
-      },
+      sparse: true,
+      unique: true,
     },
     passwordHash: {
       type: String,
@@ -61,7 +50,7 @@ const userSchema = new mongoose.Schema(
 
 // Explicit unique indexes per PRD Section 8.1
 userSchema.index({ email: 1 }, { unique: true });
-userSchema.index({ phone: 1 }, { unique: true });
+userSchema.index({ phone: 1 }, { unique: true, sparse: true });
 
 // Instance method to safely verify password using bcrypt
 userSchema.methods.comparePassword = async function (candidatePassword) {
