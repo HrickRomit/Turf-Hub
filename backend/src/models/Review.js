@@ -31,6 +31,16 @@ const reviewSchema = new mongoose.Schema(
       maxlength: 500,
       default: '',
     },
+    ownerReply: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
+    isFlagged: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

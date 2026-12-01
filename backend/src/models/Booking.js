@@ -11,8 +11,22 @@ const bookingSchema = new mongoose.Schema(
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true,
+      default: null,
       index: true,
+    },
+    isWalkIn: {
+      type: Boolean,
+      default: false,
+    },
+    walkInName: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    walkInPhone: {
+      type: String,
+      trim: true,
+      default: '',
     },
     turfId: {
       type: mongoose.Schema.Types.ObjectId,

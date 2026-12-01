@@ -47,7 +47,23 @@ export default function App() {
             path="/owner/dashboard"
             element={
               <ProtectedRoute roles={['TURF_OWNER', 'ADMIN']}>
-                <OwnerDashboardPage />
+                <OwnerDashboardPage initialTab="dashboard" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/owner/turfs/:id/slots"
+            element={
+              <ProtectedRoute roles={['TURF_OWNER', 'ADMIN']}>
+                <OwnerDashboardPage initialTab="schedule" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/owner/bookings"
+            element={
+              <ProtectedRoute roles={['TURF_OWNER', 'ADMIN']}>
+                <OwnerDashboardPage initialTab="bookings" />
               </ProtectedRoute>
             }
           />
