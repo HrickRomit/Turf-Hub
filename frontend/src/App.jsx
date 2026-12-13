@@ -17,6 +17,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminModerationPage from './pages/admin/AdminModerationPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminLogsPage from './pages/admin/AdminLogsPage';
+import TurfHubChatbot from './components/common/TurfHubChatbot';
 
 export default function App() {
   return (
@@ -113,6 +114,7 @@ export default function App() {
           {/* Fallback route */}
           <Route path="*" element={<HomePage />} />
         </Routes>
+        <TurfHubChatbot />
       </Router>
     </AuthProvider>
   );
