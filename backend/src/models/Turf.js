@@ -124,6 +124,26 @@ const turfSchema = new mongoose.Schema(
       enum: ['PENDING', 'APPROVED', 'REJECTED'],
       default: 'PENDING',
     },
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'Rejection reason cannot exceed 500 characters'],
+      default: '',
+    },
+    tradeLicenseNumber: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     ratingSummary: {
       average: { type: Number, default: 0, min: 0, max: 5 },
       reviewCount: { type: Number, default: 0, min: 0 },

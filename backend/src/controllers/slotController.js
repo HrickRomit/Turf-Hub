@@ -123,6 +123,11 @@ export const holdSlot = async (req, res) => {
             return sendError(res, 400, 'Missing required fields');
         }
 
+        const turf = await Turf.findById(turfId).select('isActive verificationStatus').lean();
+        if (!turf || !turf.isActive || turf.verificationStatus !== 'APPROVED') {
+            return sendError(res, 403, 'This venue is currently suspended or awaiting verification.');
+        }
+
         const now = new Date();
         const tenMinutesFromNow = new Date(now.getTime() + 10 * 60 * 1000);
         const sessionToken = sessionId || `GUEST-${Date.now()}`;

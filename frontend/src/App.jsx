@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import AdminRoute from './components/layout/AdminRoute';
 import HomePage from './pages/public/HomePage';
 import TurfDiscoveryPage from './pages/public/TurfDiscoveryPage';
 import TurfDetailPage from './pages/public/TurfDetailPage';
@@ -11,6 +12,11 @@ import OwnerDashboardPage from './pages/owner/OwnerDashboardPage';
 import SlotBookingPage from './pages/customer/SlotBookingPage';
 import CheckoutPage from './pages/customer/CheckoutPage';
 import MyBookingsPage from './pages/customer/MyBookingsPage';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminModerationPage from './pages/admin/AdminModerationPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminLogsPage from './pages/admin/AdminLogsPage';
 
 export default function App() {
   return (
@@ -65,6 +71,42 @@ export default function App() {
               <ProtectedRoute roles={['TURF_OWNER', 'ADMIN']}>
                 <OwnerDashboardPage initialTab="bookings" />
               </ProtectedRoute>
+            }
+          />
+
+          {/* Hidden Platform Admin Portal Routes (Direct URL access only: /admin) */}
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <AdminRoute>
+                <AdminDashboardPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/moderation"
+            element={
+              <AdminRoute>
+                <AdminModerationPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <AdminRoute>
+                <AdminUsersPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/logs"
+            element={
+              <AdminRoute>
+                <AdminLogsPage />
+              </AdminRoute>
             }
           />
 

@@ -660,7 +660,7 @@ export default function OwnerDashboardPage({ initialTab = 'dashboard' }) {
               disabled={creating}
               className="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs cursor-pointer"
             >
-              {creating ? 'Registering...' : 'Save & Activate Turf'}
+              {creating ? 'Submitting...' : 'Submit Turf for Verification'}
             </button>
           </form>
         </div>

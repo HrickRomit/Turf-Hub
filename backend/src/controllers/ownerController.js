@@ -168,11 +168,11 @@ export const createOwnerTurf = async (req, res) => {
       offPeakHourlyRate: offPeak,
       pitchFormats,
       amenities,
-      verificationStatus: 'APPROVED',
+      verificationStatus: 'PENDING',
       isActive: true,
     });
 
-    return sendSuccess(res, 201, 'Turf venue registered successfully', { turf });
+    return sendSuccess(res, 201, 'Turf venue submitted for admin verification', { turf });
   } catch (err) {
     return sendError(res, 500, 'Failed to register turf', err.message);
   }

@@ -12,6 +12,8 @@ import slotRoutes from './routes/slotRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import ownerRoutes from './routes/ownerRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import { ensureDefaultAdmin } from './utils/ensureDefaultAdmin.js';
 
 // Always resolve .env relative to backend root regardless of launch folder
 const __filename = fileURLToPath(import.meta.url);
@@ -94,6 +96,7 @@ app.use('/api/v1/turfs', turfRoutes);
 app.use('/api/v1/slots', slotRoutes);
 app.use('/api/v1/bookings', bookingRoutes);
 app.use('/api/v1/owner', ownerRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {
@@ -117,6 +120,7 @@ app.use((err, req, res, next) => {
 // Start the server and connect database
 const startServer = async () => {
   await connectDB();
+  await ensureDefaultAdmin();
   app.listen(PORT, () => {
     console.log(`[TurfHub Server] Running on http://localhost:${PORT}`);
     console.log(`[TurfHub Server] Health check available at http://localhost:${PORT}/api/health`);

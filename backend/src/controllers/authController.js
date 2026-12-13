@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import {
   generateAccessToken,
@@ -65,14 +66,23 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email?.trim() || !password) {
-      return sendError(res, 400, 'Email and password are required');
+    if (mongoose.connection.readyState !== 1) {
+      return sendError(
+        res,
+        503,
+        'Database is not connected. Verify MONGO_URI in backend/.env and restart the server.'
+      );
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const { email, username, password } = req.body;
+    const identifier = (email || username || '').trim().toLowerCase();
+    if (!identifier || !password) {
+      return sendError(res, 400, 'Username/email and password are required');
+    }
+
+    const user = await User.findOne({ email: identifier });
     if (!user || !(await user.comparePassword(password))) {
-      return sendError(res, 401, 'Invalid email or password');
+      return sendError(res, 401, 'Invalid username/email or password');
     }
 
     if (user.isSuspended) {
