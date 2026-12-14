@@ -13,6 +13,7 @@ import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import ownerRoutes from './routes/ownerRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import chatbotRoutes from './routes/chatbotRoutes.js';
 import { ensureDefaultAdmin } from './utils/ensureDefaultAdmin.js';
 
 // Always resolve .env relative to backend root regardless of launch folder
@@ -97,6 +98,7 @@ app.use('/api/v1/slots', slotRoutes);
 app.use('/api/v1/bookings', bookingRoutes);
 app.use('/api/v1/owner', ownerRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/chatbot', chatbotRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {

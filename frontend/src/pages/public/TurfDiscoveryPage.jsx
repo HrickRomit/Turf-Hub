@@ -5,11 +5,13 @@ import {
   Phone, CheckCircle2, Loader2, ArrowLeft, X, Calendar
 } from 'lucide-react';
 import turfApi from '../../api/turfApi';
+import { useAuth } from '../../context/AuthContext';
 import MapFilterBar from '../../components/map/MapFilterBar';
 import TurfCard from '../../components/map/TurfCard';
 import DhakaTurfMap from '../../components/map/DhakaTurfMap';
 
 export default function TurfDiscoveryPage() {
+  const { user } = useAuth();
   const [urlParams] = useSearchParams();
   const initialArea = urlParams.get('area') || 'all';
 
@@ -164,12 +166,22 @@ export default function TurfDiscoveryPage() {
             <Link to="/" className="text-slate-300 hover:text-white flex items-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" /> Home
             </Link>
-            <Link
-              to="/owner/dashboard"
-              className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200"
-            >
-              Owner Portal
-            </Link>
+            {user?.role === 'CUSTOMER' && (
+              <Link
+                to="/my-bookings"
+                className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300"
+              >
+                My Bookings
+              </Link>
+            )}
+            {(user?.role === 'TURF_OWNER' || user?.role === 'ADMIN') && (
+              <Link
+                to="/owner/dashboard"
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200"
+              >
+                Owner Portal
+              </Link>
+            )}
           </div>
         </div>
       </header>

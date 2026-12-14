@@ -9,8 +9,10 @@ import {
   RotateCcw,
   Lock,
   User,
+  Building2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import chatbotApi from '../../api/chatbotApi';
 
 const HIDDEN_PATHS = ['/login', '/signup', '/register', '/admin/login'];
 
@@ -26,9 +28,18 @@ const ROLE_CONFIG = {
       'How does the 10-min slot hold work?',
       'Where do I find my booking QR pass?',
     ],
-    restrictedPattern: /\b(owner|revenue|payout|admin|audit|moderation|suspend|ban|all users|database)\b/i,
-    restrictedReply:
-      'Access restricted: As a Customer, I can only assist with public turf discovery, slot booking, and your own reservations — not turf owner financials or platform admin data.',
+  },
+  TURF_OWNER: {
+    badge: 'Owner Assistant',
+    scopeNote: 'Owner scope — your turfs, slot schedules, walk-ins, revenue & reviews.',
+    greeting:
+      'Hello Turf Owner! I am TurfHub AI (Owner Mode). Ask me about your registered turfs, today\'s revenue, slot blocking, walk-in bookings, or customer reviews.',
+    placeholder: 'Ask about your turfs, slots, revenue, or bookings...',
+    prompts: [
+      'Summarize my turfs and revenue',
+      'How do I block a slot or add a walk-in?',
+      'Show my recent bookings and reviews',
+    ],
   },
   ADMIN: {
     badge: 'Admin Assistant',
@@ -41,25 +52,8 @@ const ROLE_CONFIG = {
       'How do I suspend a reported venue?',
       'Check recent platform audit logs',
     ],
-    restrictedPattern: /\b(book a slot|my qr pass|my personal booking|hold slot)\b/i,
-    restrictedReply:
-      'Scope notice: Admin Assistant is restricted to platform moderation, user/venue oversight, and system logs rather than player booking actions.',
   },
 };
-
-// Pure UI preview response generator.
-// TODO (AI Backend Teammate): Replace this function with your live API call
-// e.g. apiClient.post('/chatbot/message', { message, role, history })
-function buildPreviewReply(role, text) {
-  const cfg = ROLE_CONFIG[role];
-  if (cfg.restrictedPattern.test(text)) {
-    return { text: cfg.restrictedReply, restricted: true };
-  }
-  return {
-    text: `[UI Preview • ${role} Mode] Received: "${text}". Connect your AI backend service here to return live role-scoped answers.`,
-    restricted: false,
-  };
-}
 
 export default function TurfHubChatbot() {
   const { user } = useAuth();
@@ -72,9 +66,8 @@ export default function TurfHubChatbot() {
   const endRef = useRef(null);
 
   const role = user?.role;
-  const isAllowedRole = role === 'CUSTOMER' || role === 'ADMIN';
-  const isHiddenRoute =
-    HIDDEN_PATHS.includes(pathname) || pathname.startsWith('/owner');
+  const isAllowedRole = Boolean(role && ROLE_CONFIG[role]);
+  const isHiddenRoute = HIDDEN_PATHS.includes(pathname);
   const shouldRender = Boolean(user && isAllowedRole && !isHiddenRoute);
 
   // Reset conversation whenever logged-in user or role changes (prevents cross-role leakage)
@@ -107,30 +100,46 @@ export default function TurfHubChatbot() {
 
   const cfg = ROLE_CONFIG[role];
   const isAdmin = role === 'ADMIN';
+  const isOwner = role === 'TURF_OWNER';
 
-  const sendMessage = (rawText) => {
+  const sendMessage = async (rawText) => {
     const text = rawText.trim();
     if (!text || typing) return;
+
+    const history = messages.slice(-6).map((m) => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      content: m.text,
+    }));
 
     const userMsg = { id: `u-${Date.now()}`, sender: 'user', text };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setTyping(true);
 
-    // Simulated typing delay for UI preview (replace with await chatbotApi.send(...))
-    setTimeout(() => {
-      const reply = buildPreviewReply(role, text);
+    try {
+      const res = await chatbotApi.sendMessage({ message: text, history });
       setMessages((prev) => [
         ...prev,
         {
           id: `b-${Date.now()}`,
           sender: 'bot',
-          text: reply.text,
-          restricted: reply.restricted,
+          text: res.data?.reply || 'No response received.',
+          restricted: Boolean(res.data?.restricted),
         },
       ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `b-${Date.now()}`,
+          sender: 'bot',
+          text: err.message || 'Could not reach TurfHub AI.',
+          restricted: true,
+        },
+      ]);
+    } finally {
       setTyping(false);
-    }, 350);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -161,7 +170,13 @@ export default function TurfHubChatbot() {
           <header className="px-4 py-3.5 bg-gradient-to-r from-emerald-950/90 via-[#091b14] to-[#07130E] border-b border-emerald-500/20 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-emerald-400/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
-                {isAdmin ? <ShieldCheck className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+                {isAdmin ? (
+                  <ShieldCheck className="w-5 h-5" />
+                ) : isOwner ? (
+                  <Building2 className="w-5 h-5" />
+                ) : (
+                  <Bot className="w-5 h-5" />
+                )}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -172,7 +187,9 @@ export default function TurfHubChatbot() {
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       isAdmin
                         ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
-                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                        : isOwner
+                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                     }`}
                   >
                     {cfg.badge}
@@ -226,7 +243,7 @@ export default function TurfHubChatbot() {
                   )}
 
                   <div
-                    className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                    className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                       isUser
                         ? 'bg-emerald-400 text-slate-950 font-semibold rounded-br-md'
                         : msg.restricted
@@ -307,6 +324,8 @@ export default function TurfHubChatbot() {
           <X className="w-4 h-4" />
         ) : isAdmin ? (
           <ShieldCheck className="w-4 h-4" />
+        ) : isOwner ? (
+          <Building2 className="w-4 h-4" />
         ) : (
           <Bot className="w-4 h-4" />
         )}
