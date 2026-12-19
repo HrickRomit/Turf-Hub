@@ -5,7 +5,6 @@ import { fileURLToPath } from 'url';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
 import { connectDB } from './config/db.js';
 import turfRoutes from './routes/turfRoutes.js';
 import slotRoutes from './routes/slotRoutes.js';
@@ -50,19 +49,6 @@ app.use(
     credentials: true,
   })
 );
-
-// General rate limiter: 100 requests per 15 minutes per IP
-const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: {
-    success: false,
-    message: 'Too many requests from this IP, please try again after 15 minutes',
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use('/api', generalLimiter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

@@ -1,5 +1,5 @@
 import express from 'express';
-import { handleChatMessage } from '../controllers/chatbotController.js';
+import { handleChatMessage, handleChatAction } from '../controllers/chatbotController.js';
 import { protect, authorizeRoles } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -8,5 +8,6 @@ const router = express.Router();
 router.use(protect, authorizeRoles('CUSTOMER', 'TURF_OWNER', 'ADMIN'));
 
 router.post('/message', handleChatMessage);
+router.post('/action', authorizeRoles('CUSTOMER', 'TURF_OWNER'), handleChatAction);
 
 export default router;

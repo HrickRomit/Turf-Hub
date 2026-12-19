@@ -83,6 +83,12 @@ export default function OwnerDashboardPage({ initialTab = 'dashboard' }) {
     loadDashboard();
   }, [loadDashboard]);
 
+  useEffect(() => {
+    const onBotUpdate = () => loadDashboard(selectedTurfId || undefined);
+    window.addEventListener('turfhub:owner-data-updated', onBotUpdate);
+    return () => window.removeEventListener('turfhub:owner-data-updated', onBotUpdate);
+  }, [loadDashboard, selectedTurfId]);
+
   const handleTurfSwitch = (e) => {
     const id = e.target.value;
     setSelectedTurfId(id);
